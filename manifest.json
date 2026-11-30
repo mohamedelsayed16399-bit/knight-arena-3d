@@ -1,0 +1,12 @@
+{
+  "name": "ساحة الفارس",
+  "short_name": "ساحة الفارس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": []
+}
