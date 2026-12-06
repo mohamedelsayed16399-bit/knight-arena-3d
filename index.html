@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
 const $=i=>document.getElementById(i);
+// ⚠️ اعتماد خارجي غير مثبّت: النماذج بتتحمل من مستودع طرف ثالث على فرع @main (Papyszoo/CC0-Public-Domain-Models) — أي تغيير هناك ممكن يكسر اللعبة. التثبيت على commit SHA معيّن يحتاج قرار المالك (لا يمكن اختراع SHA). الـSW بيخزّن النماذج runtime بعد أول تحميل ناجح.
 const CDN='https://cdn.jsdelivr.net/gh/Papyszoo/CC0-Public-Domain-Models@main/packs/';
 const SRC={knight:['quaternius-knightcharacter','knight_character'],sword:['quaternius-knightcharacter','sword'],orc:['quaternius-ultimate-monsters','orc'],demon:['quaternius-ultimate-monsters','demon'],ghost:['quaternius-ultimate-monsters','ghost_skull'],golem:['quaternius-ultimate-monsters','goleling_evolved'],dragon:['quaternius-ultimate-monsters','dragon_evolved'],floor:['kaykit-dungeon-remastered','floor_tile_large'],wall:['kaykit-dungeon-remastered','wall'],pillar:['kaykit-dungeon-remastered','pillar_decorated'],torch:['kaykit-dungeon-remastered','torch_lit'],barrel:['kaykit-dungeon-remastered','barrel_large'],chest:['kaykit-dungeon-remastered','chest_gold'],coin:['kaykit-dungeon-remastered','coin']};
 const M={};let loaded=0;const keys=Object.keys(SRC);
@@ -47,7 +48,7 @@ const H=12;// arena half size
 function prep(g,h,face=0){const b=new THREE.Box3().setFromObject(g);const s=h/(b.max.y-b.min.y);const w=new THREE.Group();const inner=new THREE.Group();inner.add(g);g.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(g);const c=b2.getCenter(new THREE.Vector3());g.position.set(-c.x,-b2.min.y,-c.z);inner.rotation.y=face;w.add(inner);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return w}
 function mk(name,h,face){return prep(skClone(M[name].scene),h,face)}
 let G_;const ld=new GLTFLoader();
-Promise.all(keys.map(k=>new Promise((res,rej)=>ld.load(CDN+SRC[k][0]+'/models/'+SRC[k][1]+'/'+SRC[k][1]+'.glb',g=>{M[k]=g;$('bar').firstChild.style.width=(++loaded/keys.length*100)+'%';res()},undefined,e=>rej(k))))).then(()=>{build();$('go').disabled=false;$('go').textContent='ابدأ المعركة'}).catch(k=>{$('go').textContent='فشل تحميل: '+k});
+Promise.allSettled(keys.map(k=>new Promise((res,rej)=>ld.load(CDN+SRC[k][0]+'/models/'+SRC[k][1]+'/'+SRC[k][1]+'.glb',g=>{M[k]=g;$('bar').firstChild.style.width=(++loaded/keys.length*100)+'%';res()},undefined,e=>rej(k))))).then(rs=>{const bad=rs.map((r,i)=>r.status==='rejected'?keys[i]:null).filter(Boolean);if(bad.length){$('go').textContent='فشل تحميل: '+bad.join('، ');return}build();$('go').disabled=false;$('go').textContent='ابدأ المعركة'});
 let player,swordPiv,slash,lights=[];const enemies=[],parts=[],coins=[];
 function build(){
  // floor tiles
