@@ -1,13 +1,13 @@
 // service worker — knight-arena-3d
 // الشل (index.html والملفات المحلية) من الكاش، وأصول الـCDN المعروفة
-// (Three.js 0.160.0 + نماذج GLB) بتتخزن runtime بعد أول تحميل وتتقدم cache-first بعد كده،
+// (Three.js 0.160.0) بتتخزن runtime بعد أول تحميل وتتقدم cache-first بعد كده،
 // فاللعبة تشتغل أوفلاين بعد أول مرة. أول مرة يحتاج إنترنت.
 // إصلاح 2026-12-06: إضافة تخزين runtime للـCDN (كان الأوفلاين بيفشل رغم ادعاء PWA) + رفع إصدار الكاش.
-const CACHE = 'knight-arena-3d-v4';
+const CACHE = 'knight-arena-3d-v5';
 const CDN_CACHE = 'knight-arena-3d-cdn-v1';
 const KEEP = [CACHE, CDN_CACHE];
-const CORE = ['./', './index.html'];
-const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/', 'https://cdn.jsdelivr.net/gh/Papyszoo/CC0-Public-Domain-Models@main/'];
+const CORE = ['./', './index.html', './models/knight_character.glb', './models/sword.glb', './models/orc.glb', './models/demon.glb', './models/ghost_skull.glb', './models/goleling_evolved.glb', './models/dragon_evolved.glb', './models/floor_tile_large.glb', './models/wall.glb', './models/pillar_decorated.glb', './models/torch_lit.glb', './models/barrel_large.glb', './models/chest_gold.glb', './models/coin.glb'];
+const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/'];
 function isCDN(url) {
   return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; });
 }
