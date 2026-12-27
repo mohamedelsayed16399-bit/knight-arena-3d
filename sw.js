@@ -1,33 +1,15 @@
-// service worker — knight-arena-3d
-// الشل (index.html والملفات المحلية) من الكاش، وأصول الـCDN المعروفة
-// (Three.js 0.160.0) بتتخزن runtime بعد أول تحميل وتتقدم cache-first بعد كده،
-// فاللعبة تشتغل أوفلاين بعد أول مرة. أول مرة يحتاج إنترنت.
-// إصلاح 2026-12-06: إضافة تخزين runtime للـCDN (كان الأوفلاين بيفشل رغم ادعاء PWA) + رفع إصدار الكاش.
-const CACHE = 'knight-arena-3d-v8';
-const PREFIX = 'knight-arena-3d-';
-function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
-const CDN_CACHE = 'knight-arena-3d-cdn-v1';
-const KEEP = [CACHE, CDN_CACHE];
-const CORE = ['./', './index.html', './models/knight_character.glb', './models/sword.glb', './models/orc.glb', './models/demon.glb', './models/ghost_skull.glb', './models/goleling_evolved.glb', './models/dragon_evolved.glb', './models/floor_tile_large.glb', './models/wall.glb', './models/pillar_decorated.glb', './models/torch_lit.glb', './models/barrel_large.glb', './models/chest_gold.glb', './models/coin.glb'];
-const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/'];
-function isCDN(url) {
-  return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; });
-}
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE))); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  if (isCDN(e.request.url)) {
-    // cache-first للـCDN المعروف: أول مرة من الشبكة وبيتخزن، وبعدها من الكاش (أوفلاين)
-    e.respondWith(caches.open(CDN_CACHE).then((cache) => cache.match(e.request).then((hit) => {
-      if (hit) return hit;
-      return fetch(e.request).then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone());
-        return res;
-      });
-    })));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).catch(() => caches.match('./index.html'))));
+// Service Worker — إصلاح أوفلاين 2026-12-27 (knight-arena-3d)
+const CACHE='knight-arena-3d-fix20261227-v1-6347ad99';
+const CORE=["./", "./index.html", "./sw.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./install.js", "./models/knight_character.glb", "./models/sword.glb", "./models/orc.glb", "./models/demon.glb", "./models/ghost_skull.glb", "./models/goleling_evolved.glb", "./models/dragon_evolved.glb", "./models/floor_tile_large.glb", "./models/wall.glb", "./models/pillar_decorated.glb", "./models/torch_lit.glb", "./models/barrel_large.glb", "./models/chest_gold.glb", "./models/coin.glb"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('knight-arena-3d-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET')return;
+ const url=new URL(e.request.url);
+ if(url.origin!==self.location.origin)return; // خارجي: شبكة فقط، لا نرجع HTML مكان سكريبت
+ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
+   const net=fetch(e.request).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(e.request,c))}return res}).catch(()=>null);
+   if(hit){net.catch(()=>{});return hit}
+   return net.then(res=>res||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:504,statusText:'offline'})));
+ }));
 });
-// offline fallback: عند فشل الشبكة يُقدَّم index.html من الكاش إن وُجد (offline)
