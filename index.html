@@ -90,7 +90,7 @@ setTimeout(shiftFixed,600);setTimeout(shiftFixed,1800);
 <button class="heroBtn" data-hero="mage">🔮 الساحر</button></div>
 <style>.heroBtn{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}</style>
 <div id="bar"><i></i></div><button class="big" id="go" disabled>جاري تحميل الشخصيات...</button>
-<p style="font-size:12px;opacity:.75">شخصيات 3D حقيقية: KayKit Adventurers + Quaternius Ultimate Monsters (CC0)</p><button class="big" id="shopBtn" style="background:linear-gradient(#64748b,#475569);color:#fff">🛒 متجر الآثار</button><p style="font-size:13px">اسحب الدائرة لتتحرك. الضرب تلقائي للعدو القريب.</p></div>
+<p style="font-size:12px;opacity:.75">شخصيات وبيئة 3D حقيقية: KayKit + Quaternius + Kenney Castle Kit (CC0)</p><button class="big" id="shopBtn" style="background:linear-gradient(#64748b,#475569);color:#fff">🛒 متجر الآثار</button><p style="font-size:13px">اسحب الدائرة لتتحرك. الضرب تلقائي للعدو القريب.</p></div>
 <div class="scr" id="pause" style="display:none"><h1>⏸ إيقاف مؤقت</h1><p id="ps"></p><button class="big" id="resume">استئناف</button><button class="big" id="restart" style="background:linear-gradient(#64748b,#475569);color:#fff">إعادة البدء</button><button class="big" id="tomenu" style="background:linear-gradient(#7f1d1d,#991b1b);color:#fff">القائمة الرئيسية</button></div>
 <div class="scr" id="shop" style="display:none"><h1 style="font-size:32px">🛒 متجر الآثار</h1><p id="shopGold" style="color:#fcd34d;font-weight:800;font-size:18px;margin:0"></p><p style="font-size:13px">تطويرات دائمة بتفضل معاك في كل جولة. اكسب الذهب من العملات في المعركة.</p><div class="cards" id="shopCards" style="max-width:560px"></div><button class="big" id="shopBack" style="background:linear-gradient(#64748b,#475569);color:#fff">رجوع</button></div>
 <div class="scr" id="up" style="display:none"><h1 style="font-size:32px">اختر تطويراً</h1><div class="cards" id="cards"></div></div>
@@ -388,6 +388,10 @@ function glowTex(){const c=document.createElement('canvas');c.width=c.height=128
  gr.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const _glow=glowTex();
+const ENV_T={};window.__envCount=0;
+function envPut(parent,tpl,x,z,h,ry,y,tint){if(!tpl)return null;
+ const e=GLBChar.spawn(tpl,tint?{height:h,tint:tint}:{height:h});
+ e.g.position.set(x,y||0,z);e.g.rotation.y=ry||0;parent.add(e.g);window.__envCount++;return e.g}
 function buildArena(){
  const floorM=new THREE.MeshStandardMaterial({map:cellTex(10,8,8),color:0xa99c8c,roughness:.94});
  const floor=bx(scene,0,-.11,0,H*2+2.4,.22,H*2+2.4,floorM);floor.castShadow=false;
@@ -399,47 +403,48 @@ function buildArena(){
  const med=new THREE.Mesh(new THREE.CircleGeometry(2.15,40),
    new THREE.MeshStandardMaterial({map:medallionTex(),transparent:true,roughness:.85}));
  med.rotation.x=-Math.PI/2;med.position.y=.03;med.receiveShadow=true;scene.add(med);
- const wallM=new THREE.MeshStandardMaterial({map:cellTex(11,9,1.15),roughness:.95});
- const wallM2=new THREE.MeshStandardMaterial({map:cellTex(11,1.15,1.15),roughness:.95});
- const trimM=cmat(8,0x8d8474,.95,0,{flatShading:true});
- for(let side=0;side<4;side++){const a=side*Math.PI/2;
+ // ready-made arena (KayKit Dungeon + Kenney Castle Kit, CC0): walls, gate,
+ // banners, corner towers, torches, barrels, crates, chest, catapult, statues.
+ const ENV_URLS={wall:'models/wall.glb',barrel:'models/barrel_large.glb',chest:'models/chest_gold.glb',
+  pillar:'models/pillar_decorated.glb',torch:'models/torch_lit.glb',
+  crates:'assets/env/crates.glb.gz','sword-shield':'assets/env/sword-shield.glb.gz',
+  banner:'assets/env/banner.glb.gz',tower:'assets/env/tower.glb.gz',gate:'assets/env/gate.glb.gz',
+  catapult:'assets/env/catapult.glb.gz',rocks:'assets/env/rocks.glb.gz'};
+ Promise.all(Object.entries(ENV_URLS).map(([n,u])=>
+  GLBChar.load(u).then(t=>ENV_T[n]=t).catch(e=>console.warn('env asset',n,e)))).then(()=>{
+  for(let side=0;side<4;side++){const a=side*Math.PI/2;
    const wall=grp(scene,0,0,0);wall.rotation.y=a;
-   const w=bx(wall,0,1.8,-H-1.15,H*2+2.6,3.6,.9,wallM);w.castShadow=false;
-   bx(wall,0,3.72,-H-1.15,H*2+2.8,.26,1.15,trimM).castShadow=false;
-   bx(wall,0,.28,-H-.66,H*2+2.6,.56,.14,trimM).castShadow=false;
-   for(let k=-H;k<=H;k+=2)bx(wall,k,4.18,-H-1.35,.95,.68,.5,trimM).castShadow=false;
-   [-8,0,8].forEach(x=>{bx(wall,x,1.9,-H-.62,.85,3.8,.32,wallM2).castShadow=false;
-     bx(wall,x,3.95,-H-.62,1.05,.3,.45,trimM).castShadow=false});
-   if(side===0){ // بوابة الشمال: قوس + شبك حديدي
-     bx(wall,0,1.55,-H-.6,3.4,3.1,.18,pmat(0x0c0a14,.95)).castShadow=false;
-     const arch=new THREE.Mesh(new THREE.TorusGeometry(1.72,.2,10,24,Math.PI),trimM);
-     arch.position.set(0,3.05,-H-.55);wall.add(arch);
-     for(let i=-3;i<=3;i++)cyl(wall,i*.44,1.5,-H-.48,.035,.035,3.0,MAT.steelDark,6);
-     bx(wall,0,2.2,-H-.48,3.1,.09,.09,MAT.steelDark);
-     bx(wall,0,.8,-H-.48,3.1,.09,.09,MAT.steelDark)}
-   if(side!==2){[-5.2,5.2].forEach(x=>{ // رايات معلقة
-     const bg=grp(wall,x,3.55,-H-.52);
-     const rod=cyl(bg,0,0,0,.035,.035,1.5,MAT.gold,8);rod.rotation.z=Math.PI/2;
-     const cloth=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.1,1,6),
-       new THREE.MeshStandardMaterial({map:cellTex(13),roughness:.92,side:THREE.DoubleSide}));
-     cloth.position.y=-1.08;cloth.castShadow=true;bg.add(cloth);
-     const tip=cone(bg,0,-2.28,0,.34,.36,MAT.cape);tip.rotation.x=Math.PI;tip.scale.z=.12;
-     banners.push(bg)})}}
- [[-H-1.15,-H-1.15],[H+1.15,-H-1.15],[-H-1.15,H+1.15],[H+1.15,H+1.15]].forEach(([x,z])=>{
-   const tw=grp(scene,x,0,z);
-   cyl(tw,0,2.7,0,1.65,1.9,5.4,wallM2,14).castShadow=false;
-   cyl(tw,0,5.55,0,1.95,1.8,.35,trimM,14);
-   cone(tw,0,6.75,0,2.05,2.1,cmat(15,0x8e4a5a,.92,0));
-   ell(tw,0,7.95,0,.13,.13,.13,MAT.gold);
-   bx(tw,0,3.9,z<0?1.72:-1.72,.42,.85,.1,MAT.eyeGlow).castShadow=false});
- // مشاعل ومواقد نار
+   for(let k=-3;k<=3;k++){if(side===0&&k===0)continue; // north gate opening
+    envPut(wall,ENV_T.wall,k*3.6,-H-1.15,3.6,0);}
+   if(side===0){bx(wall,0,1.55,-H-1.3,3.4,3.1,.18,pmat(0x0c0a14,.95)).castShadow=false;
+    envPut(wall,ENV_T.gate,0,-H-.62,3.1,Math.PI/2);}
+   if(side!==2){[-5.2,5.2].forEach(x=>{
+    const bg=grp(wall,x,1.15,-H-.55);
+    envPut(bg,ENV_T.banner,0,0,2.3,0);
+    banners.push(bg)})}}
+  [[-H-1.15,-H-1.15],[H+1.15,-H-1.15],[-H-1.15,H+1.15],[H+1.15,H+1.15]].forEach(([x,z])=>{
+   envPut(scene,ENV_T.tower,x,z,5.2,Math.PI/4);
+   envPut(scene,ENV_T.tower,x,z,3,Math.PI/4,5.2);});
+  [[-7,-6],[8,5],[-9,8],[6,-8],[-9.5,-2],[9.5,2]].forEach(([x,z])=>
+   envPut(scene,ENV_T.barrel,x,z,1.15,RND()*6));
+  [[-6,9.5,.4],[7.5,-9.8,1.1],[10,-5,.2]].forEach(([x,z,r])=>
+   envPut(scene,ENV_T.crates,x,z,1.2,r));
+  envPut(scene,ENV_T.chest,-4.2,-10.2,.9,.35);
+  envPut(scene,ENV_T['sword-shield'],9.8,-9.6,1.8,-.6);
+  envPut(scene,ENV_T.catapult,-9.6,9.4,1.6,.7);
+  for(let i=0;i<26;i++){const a=RND()*6.283,rr=8.6+RND()*3.1;
+   envPut(scene,ENV_T.rocks,Math.cos(a)*rr,Math.sin(a)*rr,.32+RND()*.28,RND()*3,0,new THREE.Color(1.9,1.75,1.55));}
+  [[-10.4,-10.4],[10.4,-10.4]].forEach(([x,z])=>{
+   envPut(scene,ENV_T.pillar,x,z,3.4,x<0?.5:-.5);
+   envPut(scene,ENV_T['sword-shield'],x+(x<0?.9:-.9),z+.9,1.5,x<0?.5:-.5);});
+  for(let i=0;i<12;i++){const a=i/12*6.283+RND()*.3,rr=27+RND()*12;
+   envPut(scene,ENV_T.tower,Math.cos(a)*rr,Math.sin(a)*rr,9+RND()*9,RND()*3,-.2,0x6a5f8f);}
+ });
+ // torches: ready model + flame/glow/light effects
  const torchPos=[[-8,-H+.7],[8,-H+.7],[-H+.7,0],[H-.7,0],[-H+.7,-8],[H-.7,-8],[-H+.7,8],[H-.7,8]];
- torchPos.forEach(([x,z],i)=>{const tg=grp(scene,x,0,z);
-   cyl(tg,0,.85,0,.05,.075,1.7,MAT.steelDark,8);
-   cyl(tg,0,.12,0,.3,.4,.24,trimM,10);
-   cyl(tg,0,1.78,0,.3,.16,.28,MAT.steelDark,10);
-   ell(tg,0,1.9,0,.24,.09,.24,pmat(0x2a1608,.95));
-   const fl=grp(tg,0,1.95,0);
+ torchPos.forEach(([x,z],i)=>{
+   GLBChar.load('models/torch_lit.glb').then(t=>envPut(scene,t,x,z,1.9,0)).catch(()=>{});
+   const fl=grp(scene,x,1.95,z);
    const f1=cone(fl,0,.34,0,.21,.72,new THREE.MeshBasicMaterial({color:0xff7a22,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
    const f2=cone(fl,0,.3,0,.12,.52,new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
    f1.castShadow=f2.castShadow=false;
@@ -448,46 +453,6 @@ function buildArena(){
    flames.push(fl);
    if(i%2===0){const l=new THREE.PointLight(0xff8a3c,26,15,1.7);l.position.set(x,2.5,z);
      scene.add(l);lights.push(l)}});
- // دعائم: براميل وصناديق وصندوق كنز وحامل أسلحة وحجارة
- const woodM=new THREE.MeshStandardMaterial({map:cellTex(12),roughness:.92});
- [[-7,-6],[8,5],[-9,8],[6,-8],[-9.5,-2],[9.5,2]].forEach(([x,z])=>{
-   const b=grp(scene,x,0,z);b.rotation.y=RND()*6;
-   cyl(b,0,.55,0,.42,.42,1.1,woodM,14);
-   ell(b,0,.55,0,.47,.42,.47,woodM);
-   [.18,.55,.92].forEach(y=>{const hoop=new THREE.Mesh(new THREE.TorusGeometry(.455,.028,8,22),MAT.steelDark);
-     hoop.rotation.x=Math.PI/2;hoop.position.y=y;b.add(hoop)})});
- [[-6,9.5,.4],[7.5,-9.8,1.1],[10,-5,.2]].forEach(([x,z,r])=>{
-   const cr=grp(scene,x,0,z);cr.rotation.y=r;
-   bx(cr,0,.45,0,.95,.9,.95,woodM);
-   bx(cr,0,.92,0,1.0,.08,1.0,MAT.leatherDark);
-   bx(cr,0,.45,.49,.98,.14,.04,MAT.leatherDark);bx(cr,0,.45,-.49,.98,.14,.04,MAT.leatherDark)});
- const chest=grp(scene,-4.2,0,-10.2);chest.rotation.y=.35;
- bx(chest,0,.34,0,1.25,.68,.8,woodM);
- const lid=cyl(chest,0,.68,0,.42,.42,1.25,woodM,12);lid.rotation.z=Math.PI/2;lid.scale.set(1,1,.95);
- [-.42,0,.42].forEach(x=>bx(chest,x,.5,0,.09,.95,.86,MAT.gold));
- ell(chest,0,.62,.44,.11,.13,.05,MAT.gold);
- const rack=grp(scene,9.8,0,-9.6);rack.rotation.y=-.6;
- bx(rack,-.7,.8,0,.09,1.6,.09,woodM);bx(rack,.7,.8,0,.09,1.6,.09,woodM);
- bx(rack,0,1.35,0,1.55,.09,.09,woodM);bx(rack,0,.3,0,1.55,.09,.09,woodM);
- [-.45,0,.45].forEach((x,i)=>{const sw=makeSword(rack,.92);sw.position.set(x,1.32,.12);
-   sw.rotation.x=Math.PI;sw.rotation.z=(i-1)*.12});
- for(let i=0;i<42;i++){const a=RND()*6.283,rr=8.6+RND()*3.1; // ركام حجارة عند الحواف
-   const st=ell(scene,Math.cos(a)*rr,.05+RND()*.08,Math.sin(a)*rr,
-     .14+RND()*.3,.08+RND()*.16,.14+RND()*.3,RND()<.3?MAT.moss:MAT.rockDark,true);
-   st.rotation.set(RND()*3,RND()*3,RND()*3)}
- [[-10.4,-10.4],[10.4,-10.4]].forEach(([x,z])=>{ // تمثالا فارسين حارسين
-   bx(scene,x,.35,z,1.15,.7,1.15,trimM);
-   const st=makeKnight();st.g.position.set(x,.7,z);st.g.rotation.y=x<0?.5:-.5;
-   st.g.traverse(o=>{if(o.isMesh)o.material=MAT.rock});
-   poseRig(st,0,0,0,0);st.armR.rotation.x=-.15;st.foreR.rotation.x=-.1;
-   scene.add(st.g)});
- // خلفية: أبراج بعيدة وقمر ونجوم وغبار
- for(let i=0;i<12;i++){const a=i/12*6.283+RND()*.3,rr=27+RND()*12;
-   const x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=8+RND()*10;
-   const tw=grp(scene,x,0,z);
-   cyl(tw,0,h/2,0,1.6+RND(),2.2+RND(),h,pmat(0x241c36,.98),10).castShadow=false;
-   cone(tw,0,h+1.4,0,2.1,2.9,pmat(0x2e2144,.98)).castShadow=false;
-   bx(tw,0,h*.68,rr>0?1.85:-1.85,.3,.5,.08,MAT.eyeGlow).castShadow=false}
  const moon=new THREE.Mesh(new THREE.CircleGeometry(2.6,36),
    new THREE.MeshBasicMaterial({color:0xf5ecd2,fog:false}));
  moon.position.set(-17,19,-38);scene.add(moon);
