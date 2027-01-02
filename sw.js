@@ -1,6 +1,6 @@
 // Service Worker — إصلاح أوفلاين 2026-12-27 (knight-arena-3d)
-const CACHE='knight-arena-3d-fix20261227-v1-6347ad99';
-const CORE=["./", "./index.html", "./sw.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./install.js", "./models/knight_character.glb", "./models/sword.glb", "./models/orc.glb", "./models/demon.glb", "./models/ghost_skull.glb", "./models/goleling_evolved.glb", "./models/dragon_evolved.glb", "./models/floor_tile_large.glb", "./models/wall.glb", "./models/pillar_decorated.glb", "./models/torch_lit.glb", "./models/barrel_large.glb", "./models/chest_gold.glb", "./models/coin.glb"];
+const CACHE='knight-arena-3d-v2-glbchars';
+const CORE=["./","./index.html","./sw.js","./manifest.json","./icon.svg","./icon-192.png","./icon-512.png","./install.js","./assets/glb-char.js","./assets/chars/knight.glb.gz","./assets/chars/barbarian.glb.gz","./assets/chars/rogue.glb.gz","./assets/chars/mage.glb.gz","./assets/chars/orc.glb.gz","./assets/chars/demon.glb.gz","./assets/chars/ghost.glb.gz","./assets/chars/golem.glb.gz","./assets/chars/dragon.glb.gz","./assets/chars/sk-warrior.glb.gz"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('knight-arena-3d-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

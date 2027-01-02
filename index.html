@@ -82,12 +82,20 @@ setTimeout(shiftFixed,600);setTimeout(shiftFixed,1800);
 <div id="hud"><div id="hpw"><div id="hpb"><i></i></div><div id="hpt" style="font-size:13px;margin-top:2px">100 / 100</div></div><div style="text-align:left"><div id="wv">الموجة 1</div><div id="sc">0 نقطة</div></div></div>
 <div id="banner"></div><button id="pauseBtn">⏸</button><div id="joy"><div id="knob"></div></div>
 <div class="ab" id="b1">ضربة<br>قوية<div class="cd"></div></div><div class="ab" id="b2">اندفاع<div class="cd"></div></div>
-<div class="scr" id="menu"><h1>ساحة الفارس</h1><p>أنت الفارس الأخير في زنزانة الوحوش. اقضِ على الموجات، اختر تطويراتك، واهزم التنين!</p><p id="recs" style="font-size:14px;color:#fcd34d;line-height:1.8;margin:0"></p><div id="bar"><i></i></div><button class="big" id="go" disabled>جاري التحميل...</button><button class="big" id="shopBtn" style="background:linear-gradient(#64748b,#475569);color:#fff">🛒 متجر الآثار</button><p style="font-size:13px">اسحب الدائرة لتتحرك. الضرب تلقائي للعدو القريب.</p></div>
+<div class="scr" id="menu"><h1>ساحة الفارس</h1><p>أنت الفارس الأخير في زنزانة الوحوش. اقضِ على الموجات، اختر تطويراتك، واهزم التنين!</p><p id="recs" style="font-size:14px;color:#fcd34d;line-height:1.8;margin:0"></p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">
+<span style="font-weight:800">اختار بطلك:</span>
+<button class="heroBtn" data-hero="knight">🛡 الفارس</button>
+<button class="heroBtn" data-hero="barbarian">🪓 البربري</button>
+<button class="heroBtn" data-hero="rogue">🗡 اللص</button>
+<button class="heroBtn" data-hero="mage">🔮 الساحر</button></div>
+<style>.heroBtn{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}</style>
+<div id="bar"><i></i></div><button class="big" id="go" disabled>جاري تحميل الشخصيات...</button>
+<p style="font-size:12px;opacity:.75">شخصيات 3D حقيقية: KayKit Adventurers + Quaternius Ultimate Monsters (CC0)</p><button class="big" id="shopBtn" style="background:linear-gradient(#64748b,#475569);color:#fff">🛒 متجر الآثار</button><p style="font-size:13px">اسحب الدائرة لتتحرك. الضرب تلقائي للعدو القريب.</p></div>
 <div class="scr" id="pause" style="display:none"><h1>⏸ إيقاف مؤقت</h1><p id="ps"></p><button class="big" id="resume">استئناف</button><button class="big" id="restart" style="background:linear-gradient(#64748b,#475569);color:#fff">إعادة البدء</button><button class="big" id="tomenu" style="background:linear-gradient(#7f1d1d,#991b1b);color:#fff">القائمة الرئيسية</button></div>
 <div class="scr" id="shop" style="display:none"><h1 style="font-size:32px">🛒 متجر الآثار</h1><p id="shopGold" style="color:#fcd34d;font-weight:800;font-size:18px;margin:0"></p><p style="font-size:13px">تطويرات دائمة بتفضل معاك في كل جولة. اكسب الذهب من العملات في المعركة.</p><div class="cards" id="shopCards" style="max-width:560px"></div><button class="big" id="shopBack" style="background:linear-gradient(#64748b,#475569);color:#fff">رجوع</button></div>
 <div class="scr" id="up" style="display:none"><h1 style="font-size:32px">اختر تطويراً</h1><div class="cards" id="cards"></div></div>
 <div class="scr" id="over" style="display:none"><h1 id="ot">سقط الفارس</h1><p id="os"></p><p id="os2" style="color:#fcd34d;line-height:1.8"></p><button class="big" id="again">العب مرة أخرى</button><button class="big" id="menu2" style="background:linear-gradient(#64748b,#475569);color:#fff">القائمة الرئيسية</button></div>
-<script>/* Three.js r160 — MIT, Copyright 2010-2023 Three.js Authors (مدمج، أوفلاين) */
+<script src="./assets/glb-char.js"></script><script>/* Three.js r160 — MIT, Copyright 2010-2023 Three.js Authors (مدمج، أوفلاين) */
 void 0,/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -283,7 +291,10 @@ function cyl(p,x,y,z,rt,rb,h,m,segN){const k=rt+'/'+rb+'/'+h+'/'+(segN||12);
 function seg(p,rt,rb,len,m){const o=cyl(p,0,-len/2,0,rt,rb,len,m);ell(p,0,0,0,rt,rt*.92,rt,m);return o}
 function grp(p,x,y,z){const o=new THREE.Group();o.position.set(x||0,y||0,z||0);if(p)p.add(o);return o}
 
-/* ============ بناء الشخصيات ============ */
+/* ============ الشخصيات الحقيقية 3D (KayKit + Quaternius — CC0) ============
+   Root replacement 2027-01-02: procedural ellipsoid people/monsters deleted.
+   Hero choice: Knight/Barbarian/Rogue/Mage. Monsters: Orc/Blue Demon/Ghost/
+   Goleling Evolved/Dragon Evolved. Models stripped to used clips, .glb.gz. */
 const MAT={
  steel:cmat(0,0xf4f7fb,.38,.72),steelDark:cmat(0,0x9aa4b4,.46,.7),
  gold:cmat(1,0xffffff,.34,.75),tabard:cmat(2,0xffffff,.9,0),
@@ -308,240 +319,53 @@ function makeSword(p,scale){const s=grp(p,0,0,0);s.scale.setScalar(scale||1);
  bx(s,0,-.5,.009,.014,.7,.004,MAT.steelDark);
  const tip=cone(s,0,-.94,0,.045,.13,MAT.blade);tip.rotation.x=Math.PI;tip.scale.z=.16;
  return s}
-function makeShield(p){const s=grp(p,0,0,0);
- const rim=ell(s,0,0,-.015,.27,.35,.045,cmat(0,0xd8dee8,.42,.6,{emissive:0x2a2f38,emissiveIntensity:.5}));
- ell(s,0,0,.012,.245,.325,.05,MAT.tabard);
- const pt=cone(s,0,-.4,0,.16,.24,MAT.tabard);pt.rotation.x=Math.PI;pt.scale.z=.3;
- ell(s,0,.02,.07,.075,.075,.05,MAT.gold);
- return s}
-function wingMembrane(m,flip){const sh=new THREE.Shape();
- sh.moveTo(0,0);sh.quadraticCurveTo(.55,.34,1.15,.3);sh.quadraticCurveTo(.92,.02,.98,-.34);
- sh.quadraticCurveTo(.66,-.12,.6,-.46);sh.quadraticCurveTo(.34,-.18,.26,-.5);
- sh.quadraticCurveTo(.1,-.24,0,-.34);sh.closePath();
- const o=new THREE.Mesh(new THREE.ShapeGeometry(sh,6),m);o.castShadow=true;
- if(flip)o.scale.x=-1;return o}
 
-/* هيكل بشري متناسب (~1.85م): ورك .94، فخذ .44، ساق .42، كتف 1.42، ذراع .30+.28 */
-function humanoid(o){
+const CHAR_DEF={
+ knight:{file:'knight',h:2.35,idle:'Idle',move:'Running_A',atk:'1H_Melee_Attack_Slice_Diagonal',death:'Death_A'},
+ barbarian:{file:'barbarian',h:2.35,idle:'Idle',move:'Running_A',atk:'1H_Melee_Attack_Chop',death:'Death_A'},
+ rogue:{file:'rogue',h:2.35,idle:'Idle',move:'Running_A',atk:'1H_Melee_Attack_Stab',death:'Death_A'},
+ mage:{file:'mage',h:2.35,idle:'Idle',move:'Running_A',atk:'Spellcast_Shoot',death:'Death_A'},
+ orc:{file:'orc',h:2.25,idle:'Idle',move:'Run',atk:'Weapon',death:'Death'},
+ demon:{file:'demon',h:2.3,idle:'Idle',move:'Run',atk:'Punch',death:'Death'},
+ ghost:{file:'ghost',h:1.95,idle:'Flying_Idle',move:'Fast_Flying',atk:'Headbutt',death:'Death'},
+ golem:{file:'golem',h:3.1,idle:'Flying_Idle',move:'Fast_Flying',atk:'Headbutt',death:'Death'},
+ dragon:{file:'dragon',h:4.4,idle:'Flying_Idle',move:'Fast_Flying',atk:'Headbutt',death:'Death'},
+ statue:{file:'sk-warrior',h:2.5,idle:'Idle',move:'Walking_A',atk:'Taunt',death:'Death_A'}};
+const CHAR_TPL={};let charsReady=false;
+let HERO_KIND='knight';try{HERO_KIND=localStorage.getItem('ka_hero')||'knight'}catch(e){}
+if(!['knight','barbarian','rogue','mage'].includes(HERO_KIND))HERO_KIND='knight';
+function makeChar(kind){
+ const def=CHAR_DEF[kind],tpl=CHAR_TPL[def.file];
  const g=grp(null,0,0,0);g.rotation.order='YXZ';
- const bulk=o.bulk||1,skin=o.skin,torsoM=o.torso,legM=o.legs,armM=o.arms||o.torso;
- function leg(side){const hip=grp(g,.115*side*bulk,.94,0);
-  seg(hip,.088*bulk,.06*bulk,.44,o.thigh||legM);
-  const knee=grp(hip,0,-.44,0);
-  seg(knee,.062*bulk,.045*bulk,.42,o.shin||legM);
-  ell(knee,0,-.01,.055*bulk,.055*bulk,.06,.035,o.knee||legM); // رضفة/واقي ركبة
-  const boot=ell(knee,0,-.455,.06,.056*bulk,.04,.13,o.boot||MAT.leatherDark);
-  ell(knee,0,-.492,.055,.058*bulk,.015,.135,MAT.dark);
-  ell(knee,0,-.42,-.015,.052*bulk,.05,.06,o.boot||MAT.leatherDark);
-  if(o.toeClaws)for(let i=-1;i<=1;i++){const c=cone(knee,i*.045,-.47,.19,.016,.09,MAT.bone);
-    c.rotation.x=Math.PI/2.3}
-  hip.userData.shin=knee;return hip}
- const legL=leg(-1),legR=leg(1);
- ell(g,0,.99,0,.17*bulk,.115,.12*bulk,o.pelvis||legM);
- const torso=grp(g,0,1.02,0);torso.rotation.order='YXZ';
- const tm=cyl(torso,0,.25,0,.195*bulk,.14*bulk,.52,torsoM,16);tm.scale.z=.74;
- ell(torso,0,.47,0,.215*bulk,.09,.135*bulk,torsoM);
- ell(torso,-.095*bulk,.4,.1*bulk,.085*bulk,.1,.055,o.chest||torsoM);
- ell(torso,.095*bulk,.4,.1*bulk,.085*bulk,.1,.055,o.chest||torsoM);
- ell(torso,0,.05,0,.16*bulk,.055,.115*bulk,o.belt||MAT.leatherDark);
- function arm(side){const sh=grp(torso,.255*side*bulk,.45,0);sh.rotation.order='YXZ';
-  sh.rotation.z=.08*side;
-  ell(sh,0,.015,0,.075*bulk,.08,.075*bulk,o.shoulder||armM);
-  seg(sh,.06*bulk,.048*bulk,.3,armM);
-  const el=grp(sh,0,-.3,0);el.rotation.order='YXZ';
-  seg(el,.05*bulk,.04*bulk,.28,o.fore||armM);
-  ell(el,0,-.325,.005,.042*bulk,.058,.026,o.hand||skin);
-  if(o.claws)for(let i=0;i<3;i++){const c=cone(el,-.03+i*.03,-.42,.01,.011,.1,MAT.bone);
-    c.rotation.x=Math.PI}
-  else for(let i=0;i<3;i++)ell(el,-.026+i*.026,-.4,.006,.009,.03,.009,o.hand||skin,true);
-  sh.userData.fore=el;return sh}
- const armL=arm(-1),armR=arm(1);
- cyl(torso,0,.56,0,.05,.06,.12,skin,10);
- const head=grp(torso,0,.68,0);head.rotation.order='YXZ';
- ell(head,0,0,0,.108,.135,.112,skin);
- ell(head,0,-.085,.02,.082,.07,.088,skin); // فك
- const rig={g,legL,legR,shinL:legL.userData.shin,shinR:legR.userData.shin,
-   armL,armR,foreL:armL.userData.fore,foreR:armR.userData.fore,head,torso,kind:o.kind};
- return rig}
-function faceFeat(rig,eyeM,browM,opts){opts=opts||{};const h=rig.head;
- [-1,1].forEach(s=>{ell(h,.043*s,.015,.104,.017,.012,.009,eyeM,true);
-   const b=ell(h,.045*s,.052,.102,.028,.007,.009,browM,true);b.rotation.z=-.12*s*(opts.angry?2.6:1)});
- const nose=ell(h,0,-.03,.112,.017,.032,.022,opts.noseM||MAT.skin,true);nose.rotation.x=.3;
- if(!opts.noMouth)ell(h,0,-.078,.1,.027,.007,.01,opts.mouthM||pmat(0x8a5a44,.8),true);
- ell(h,-.108,-.005,0,.014,.026,.02,opts.noseM||MAT.skin,true);
- ell(h,.108,-.005,0,.014,.026,.02,opts.noseM||MAT.skin,true)}
-
-function makeKnight(){
- const r=humanoid({kind:'knight',skin:MAT.skin,torso:MAT.steel,legs:MAT.chain,
-   thigh:MAT.chain,shin:MAT.steel,boot:MAT.steelDark,knee:MAT.gold,
-   arms:MAT.chain,fore:MAT.steel,hand:MAT.steelDark,shoulder:MAT.steel,
-   chest:MAT.steel,belt:MAT.leatherDark,pelvis:MAT.chain});
- const t=r.torso;
- bx(t,0,.2,.148,.25,.56,.028,MAT.tabard);          // صدرية أمامية بشعار
- bx(t,0,.2,-.148,.25,.56,.028,MAT.tabard);
- const skirt=cone(t,0,-.14,0,.24,.3,MAT.tabard);skirt.rotation.x=Math.PI;skirt.scale.z=.72;
- ell(t,0,.05,.125,.045,.035,.02,MAT.gold);          // إبزيم
- ell(t,-.17,.0,.06,.05,.07,.05,MAT.leather);        // جراب
- const scab=cyl(t,-.2,-.22,-.04,.032,.02,.52,MAT.leatherDark,8);scab.rotation.z=.5;scab.rotation.x=.2;
- [-1,1].forEach(s=>{                                 // واقيات كتف طبقات
-   ell(t,.27*s,.5,0,.105,.07,.105,MAT.steel);
-   ell(t,.285*s,.44,0,.095,.055,.095,MAT.steelDark);
-   ell(t,.29*s,.385,0,.08,.045,.08,MAT.gold)});
- const cape=grp(t,0,.52,-.15);                       // عباءة
- const cm=cyl(cape,0,-.46,0,.15,.24,.92,MAT.cape,10);cm.scale.z=.34;cm.rotation.x=.1;
- ell(cape,0,.02,0,.17,.05,.06,MAT.gold);
- r.cape=cape;
- const h=r.head;                                     // خوذة كاملة بريشة
- ell(h,0,-.06,.03,.085,.075,.09,MAT.skin);
- faceFeat(r,pmat(0x2a1c10,.4),pmat(0x241610,.95));
- ell(h,0,-.115,.05,.07,.045,.06,pmat(0x3a2a1a,.95)); // لحية
- const dome=ell(h,0,.05,-.012,.126,.132,.126,MAT.steel);
- const visor=ell(h,0,.015,.078,.105,.085,.055,MAT.steelDark);
- bx(h,0,.038,.128,.135,.02,.02,MAT.dark);            // شق الرؤية
- for(let i=0;i<4;i++)ell(h,-.036+i*.024,-.028,.126,.007,.007,.006,MAT.dark,true);
- bx(h,0,-.01,.13,.018,.11,.018,MAT.gold);           // أنفية ذهبية
- const circ=cyl(h,0,.085,0,.128,.13,.045,MAT.gold,18);circ.scale.z=.96;
- for(let i=0;i<7;i++){const f=i/6;                    // ريشة حمراء مقوّسة
-   const p=ell(h,0,.19-Math.abs(f-.42)*.13,.1-f*.26,.02,.085-Math.abs(f-.42)*.05,.055,MAT.cape);
-   p.rotation.x=-.5+f*.9}
- r.sword=makeSword(r.foreR,1);r.sword.position.set(0,-.36,.02);
- r.shield=makeShield(r.foreL);r.shield.position.set(-.07,-.2,.1);r.shield.rotation.y=.25;r.shield.rotation.x=.95;
- return r}
-function makeOrc(){
- const r=humanoid({kind:'orc',bulk:1.28,skin:MAT.orc,torso:MAT.leather,legs:MAT.leatherDark,
-   thigh:MAT.orc,shin:MAT.leather,boot:MAT.leatherDark,knee:MAT.leather,
-   arms:MAT.orc,fore:MAT.orc,hand:MAT.orc,shoulder:MAT.fur,chest:MAT.orc,
-   belt:MAT.leatherDark,pelvis:MAT.fur,claws:true,toeClaws:true});
- const t=r.torso,h=r.head;
- const strap=bx(t,0,.28,.145,.13,.62,.03,MAT.leatherDark);strap.rotation.z=.7;
- ell(t,0,.28,.16,.05,.05,.025,MAT.gold);
- ell(t,-.3,.52,0,.13,.09,.13,MAT.fur);ell(t,.3,.52,0,.13,.09,.13,MAT.fur);
- const loin=cone(t,0,-.16,.02,.2,.34,MAT.fur);loin.rotation.x=Math.PI;loin.scale.z=.7;
- faceFeat(r,MAT.eyeGlow,pmat(0x2c3a1a,.95),{angry:true,noseM:MAT.orc,mouthM:pmat(0x3a1410,.9)});
- ell(h,0,.045,.1,.095,.035,.04,MAT.orc);              // حاجب عظمي
- ell(h,0,-.1,.055,.09,.06,.075,MAT.orc);              // فك سفلي بارز
- [-1,1].forEach(s=>{const tusk=cone(h,.055*s,-.075,.115,.016,.11,MAT.bone);tusk.rotation.x=-.25;
-   const ear=cone(h,.16*s,.05,-.01,.035,.17,MAT.orc);ear.rotation.z=-1.25*s;
-   ell(h,.055*s,-.115,.1,.012,.02,.01,MAT.bone,true)});
- for(let i=0;i<6;i++){const f=i/5;const m=cone(h,0,.16-Math.abs(f-.4)*.08,.07-f*.2,.028,.13,pmat(0x6e1420,.95));
-   m.rotation.x=-.4+f*.8}
- const club=grp(r.foreR,0,-.36,.02);
- cyl(club,0,-.2,0,.055,.028,.62,MAT.leather,9);
- ell(club,0,-.52,0,.085,.11,.085,cmat(12,0xa87c50,.95));
- for(let i=0;i<5;i++)ell(club,(RND()-.5)*.12,-.44-RND()*.16,(RND()-.5)*.12,.02,.02,.02,MAT.steelDark,true);
- r.weapon=club;return r}
-function makeDemon(){
- const r=humanoid({kind:'demon',bulk:1.12,skin:MAT.demon,torso:MAT.demon,legs:MAT.demon,
-   thigh:MAT.demon,shin:MAT.demon,boot:MAT.demon,knee:MAT.demon,
-   arms:MAT.demon,fore:MAT.demon,hand:MAT.demon,shoulder:MAT.demon,chest:MAT.demon,
-   belt:MAT.dark,pelvis:MAT.dark,claws:true,toeClaws:true});
- const t=r.torso,h=r.head;
- faceFeat(r,MAT.eyeRed,pmat(0x2a0a08,.95),{angry:true,noseM:MAT.demon,mouthM:pmat(0x2a0606,.9)});
- ell(t,0,.3,.145,.055,.075,.03,MAT.eyeGlow);          // قلب ناري
- [-1,1].forEach(s=>{                                  // قرون مقوّسة
-   const h1=cone(h,.1*s,.13,-.02,.035,.24,MAT.bone);h1.rotation.z=-.55*s;h1.rotation.x=-.3;
-   const h2=cone(h,.17*s,.24,-.09,.024,.2,MAT.bone);h2.rotation.z=-1.15*s;h2.rotation.x=-.55;
-   const fang=cone(h,.04*s,-.1,.105,.011,.06,MAT.bone);fang.rotation.x=Math.PI;
-   for(let i=0;i<3;i++){const sp=cone(t,.24*s,.52-i*.02,-.05-i*.03,.025,.12,MAT.bone);
-     sp.rotation.z=-.7*s;sp.rotation.x=-.5}});
- r.wingL=grp(t,-.14,.46,-.13);r.wingR=grp(t,.14,.46,-.13);
- [r.wingL,r.wingR].forEach((w,i)=>{const s=i?-1:1; // جناح أيمن مرآة
-   const mem=wingMembrane(MAT.membraneD,i===1);mem.scale.setScalar(1.15);w.add(mem);
-   const bone1=cyl(w,.5*s,.14,0,.02,.013,1.05,MAT.demon,7);bone1.rotation.z=Math.PI/2-.24*s});
- r.tail=[];let parent=grp(r.g,0,.95,-.14);           // ذيل مقسّم
- for(let i=0;i<5;i++){const segG=grp(parent,0,i?-.02:0,i?-.17:0);
-   ell(segG,0,0,-.08,.05-i*.007,.05-i*.007,.1,MAT.demon);
-   const sp=cone(segG,0,.07,-.08,.02,.09,MAT.bone);sp.rotation.x=-.5;
-   r.tail.push(segG);parent=segG}
- const tip=cone(parent,0,0,-.2,.055,.16,MAT.eyeGlow);tip.rotation.x=-Math.PI/2;tip.scale.z=.35;
- return r}
-function makeGhost(){
- const r=humanoid({kind:'ghost',bulk:.92,skin:MAT.ghost,torso:MAT.ghost,legs:MAT.ghost,
-   arms:MAT.ghost,fore:MAT.ghost,hand:MAT.ghost,shoulder:MAT.ghost,chest:MAT.ghost,
-   belt:MAT.ghost,pelvis:MAT.ghost,claws:true});
- r.legL.visible=r.legR.visible=false;
- const robe=cyl(r.g,0,.78,0,.2,.44,1.55,MAT.ghost,14);robe.scale.z=.82;
- for(let i=0;i<8;i++){const a=i/8*6.283;               // حافة مموّجة
-   ell(r.g,Math.cos(a)*.3,.06+((i%2)*.07),Math.sin(a)*.25,.09,.1,.09,MAT.ghost,true)}
- const halo=ell(r.g,0,1.05,0,.42,.62,.42,
-   pmat(0x9be8ff,.4,{transparent:true,opacity:.1,emissive:0x4ac8e8,emissiveIntensity:1.2,depthWrite:false}));
- halo.castShadow=false;
- const h=r.head;
- [-1,1].forEach(s=>ell(h,.045*s,.02,.1,.026,.038,.02,MAT.dark));
- ell(h,0,-.07,.1,.024,.042,.018,MAT.dark);            // فم صارخ
- ell(h,0,.1,-.02,.13,.105,.13,MAT.ghost);            // غطاء
- return r}
-function makeGolem(){
- const r=humanoid({kind:'golem',bulk:1.5,skin:MAT.rock,torso:MAT.rock,legs:MAT.rockDark,
-   thigh:MAT.rock,shin:MAT.rockDark,boot:MAT.rockDark,knee:MAT.rock,
-   arms:MAT.rock,fore:MAT.rockDark,hand:MAT.rock,shoulder:MAT.rock,chest:MAT.rock,
-   belt:MAT.rockDark,pelvis:MAT.rockDark});
- const t=r.torso,h=r.head;
- ell(t,0,.3,.16,.07,.09,.04,MAT.coreCyan);            // نواة طاقة
- [-1,1].forEach(s=>{ell(h,.045*s,.02,.105,.018,.013,.01,MAT.coreCyan,true);
-   ell(t,.4*s,.55,0,.16,.13,.16,MAT.rock);            // كتف صخري
-   ell(t,.42*s,.64,.04,.1,.035,.1,MAT.moss);
-   const fist=ell(r['fore'+(s<0?'L':'R')],0,-.4,.02,.11,.12,.11,MAT.rock);
-   for(let i=0;i<3;i++)ell(r['fore'+(s<0?'L':'R')],-.06+i*.06,-.5,.07,.035,.04,.04,MAT.rockDark,true)});
- ell(h,0,.12,0,.09,.06,.09,MAT.moss);
- for(let i=0;i<4;i++){const sp=cone(t,0,.58-i*.16,-.17-i*.02,.045,.2,MAT.rockDark);sp.rotation.x=-.55}
- ell(t,-.2,.15,.13,.09,.07,.05,MAT.moss);ell(r.g,.16,.7,.1,.08,.06,.05,MAT.moss);
- return r}
-function makeDragon(){
- const g=grp(null,0,0,0);g.rotation.order='YXZ';
- const body=grp(g,0,1.02,0);
- ell(body,0,0,0,.56,.5,.98,MAT.dragon);
- ell(body,0,.12,.55,.46,.42,.5,MAT.dragon);           // صدر
- for(let i=0;i<5;i++)ell(body,0,-.34+i*.02,.62-i*.3,.34-i*.02,.16,.17,MAT.dragonBelly); // بطن مدرّع
- for(let i=0;i<7;i++){const sp=cone(body,0,.52-Math.abs(i-2)*.045,.72-i*.27,.07,.3-Math.abs(i-2)*.03,MAT.bone);
-   sp.rotation.x=-.35}
- const neck=grp(body,0,.34,.82);
- ell(neck,0,.14,.1,.3,.34,.32,MAT.dragon);
- ell(neck,0,.44,.26,.24,.3,.28,MAT.dragon);
- ell(neck,0,.3,.34,.17,.2,.12,MAT.dragonBelly);
- const head=grp(neck,0,.72,.42);head.rotation.order='YXZ';
- ell(head,0,0,0,.27,.24,.34,MAT.dragon);
- ell(head,0,-.05,.34,.19,.15,.3,MAT.dragon);          // خطم
- ell(head,0,.1,.3,.15,.09,.22,MAT.dragon);
- [-1,1].forEach(s=>{
-   ell(head,.15*s,.1,.16,.055,.045,.04,MAT.eyeGlow);
-   const brow=ell(head,.16*s,.17,.14,.09,.035,.07,MAT.dragon);brow.rotation.z=-.35*s;
-   const horn=cone(head,.17*s,.24,-.22,.055,.52,MAT.bone);horn.rotation.x=-1.15;horn.rotation.z=-.3*s;
-   const frill=cone(head,.3*s,.02,-.08,.09,.34,MAT.membraneD);frill.rotation.z=-1.35*s;frill.scale.z=.3;
-   ell(head,.07*s,.02,.58,.028,.02,.028,MAT.dark,true); // منخر
-   for(let i=0;i<4;i++){const tooth=cone(head,(.1-i*.005)*s,-.17,.52-i*.13,.02,.1,MAT.bone);
-     tooth.rotation.x=Math.PI}});
- const jaw=grp(head,0,-.16,.05);
- ell(jaw,0,-.05,.3,.15,.07,.3,MAT.dragonBelly);
- for(let i=0;i<4;i++)[-1,1].forEach(s=>cone(jaw,.09*s,.03,.5-i*.13,.016,.07,MAT.bone));
- ell(jaw,0,-.01,.42,.07,.025,.14,pmat(0xa8324a,.6));  // لسان
- function wing(side){const w=grp(body,.42*side,.42,-.05);w.rotation.order='YXZ';
-   const mem=wingMembrane(MAT.membrane,side<0);mem.scale.set(1.72,1.55,1);w.add(mem);
-   const b1=cyl(w,.86*side,.26,0,.045,.025,1.85,MAT.dragon,8);b1.rotation.z=Math.PI/2-.26*side;
-   ell(w,0,0,0,.13,.13,.13,MAT.dragon);
-   const claw=cone(w,1.68*side,.5,0,.04,.22,MAT.bone);claw.rotation.z=-1.2*side;
-   return w}
- const wingL=wing(-1),wingR=wing(1);
- function leg(side,front){const hip=grp(g,.42*side,front?.78:.88,front?.58:-.62);
-   ell(hip,.08*side,-.08,0,front?.17:.24,front?.3:.36,front?.2:.3,MAT.dragon);
-   const knee=grp(hip,.1*side,-.48,.02);
-   seg(knee,front?.1:.13,.08,.42,MAT.dragon);
-   ell(knee,0,-.44,.1,.13,.07,.2,MAT.dragon);
-   for(let i=-1;i<=1;i++){const c=cone(knee,i*.09,-.47,.3,.03,.18,MAT.bone);c.rotation.x=Math.PI/2.2}
-   hip.userData.shin=knee;return hip}
- const legFL=leg(-1,1),legFR=leg(1,1),legL=leg(-1,0),legR=leg(1,0);
- const tail=[];let parent=grp(g,0,1.0,-.9);
- for(let i=0;i<6;i++){const sg=grp(parent,0,i?-.03:0,i?-.34:0);
-   const r=.3-i*.04;ell(sg,0,0,-.16,r,r*.9,.24,MAT.dragon);
-   const sp=cone(sg,0,r+.05,-.16,.045,.18,MAT.bone);sp.rotation.x=-.5;
-   tail.push(sg);parent=sg}
- const spade=cone(parent,0,.05,-.34,.17,.42,MAT.membraneD);
- spade.rotation.x=-Math.PI/2.4;spade.scale.z=.22;
- return {g,kind:'dragon',head,jaw,neck,body,wingL,wingR,tail,
-   legL,legR,shinL:legL.userData.shin,shinR:legR.userData.shin,
-   legFL,legFR,armL:legFL,armR:legFR,foreL:legFL.userData.shin,foreR:legFR.userData.shin,torso:body}}
-const MAKERS={knight:makeKnight,orc:makeOrc,demon:makeDemon,ghost:makeGhost,golem:makeGolem,dragon:makeDragon};
-const VIS_SCALE={knight:1,orc:1.02,demon:1.05,ghost:.92,golem:1.32,dragon:1.42};
+ const rig={g,kind,def,glb:null,lastT:0,atkWas:0,deadAnim:false,
+   armR:new THREE.Group(),foreR:new THREE.Group(),armL:new THREE.Group(),foreL:new THREE.Group(),
+   legL:new THREE.Group(),legR:new THREE.Group(),head:new THREE.Group(),torso:new THREE.Group()};
+ if(tpl){const ent=GLBChar.spawn(tpl,{height:def.h});rig.glb=ent;g.add(ent.g);
+   ent.play(def.idle,0);}
+ return rig;
+}
+function makeKnight(){return makeChar(HERO_KIND)}
+const MAKERS={knight:makeKnight,orc:()=>makeChar('orc'),demon:()=>makeChar('demon'),
+ ghost:()=>makeChar('ghost'),golem:()=>makeChar('golem'),dragon:()=>makeChar('dragon')};
+const VIS_SCALE={knight:1,orc:1,demon:1,ghost:1,golem:1,dragon:1};
+function markHeroBtns(){document.querySelectorAll('.heroBtn').forEach(b=>{
+ const on=b.dataset.hero===HERO_KIND;
+ b.style.outline=on?'3px solid #ffd84a':'none';b.style.opacity=on?'1':'.75';});}
+document.querySelectorAll('.heroBtn').forEach(b=>b.addEventListener('click',()=>{
+ HERO_KIND=b.dataset.hero;try{localStorage.setItem('ka_hero',HERO_KIND)}catch(e){}
+ markHeroBtns();
+ if(charsReady&&playerRig){const old=playerRig;scene.remove(old.g);
+   playerRig=makeKnight();player=playerRig.g;
+   player.position.copy(old.g.position);player.rotation.y=old.g.rotation.y;
+   player.scale.setScalar(1.1);scene.add(player);}
+}));
+markHeroBtns();
+const charsLoaded=Promise.all(Object.values(CHAR_DEF).map(d=>d.file)
+ .filter((v,i,a)=>a.indexOf(v)===i)
+ .map(f=>GLBChar.load('assets/chars/'+f+'.glb.gz').then(t=>{CHAR_TPL[f]=t;})))
+ .then(()=>{charsReady=true;})
+ .catch(err=>{console.error('char load',err);window.__charErr=String(err);
+   const b=$('go');if(b)b.textContent='تعذّر تحميل الشخصيات — حدّث الصفحة';});
 
 /* ============ الساحة ============ */
 let player,slash,lights=[],flames=[],banners=[],dust,showcase,playerRig;
@@ -682,55 +506,20 @@ function buildArena(){
  scene.add(dust);
 }
 
-/* ============ الحركات: مشي/ضرب بأطراف صحيحة الاتجاه ============ */
+/* ============ الحركات: حركات GLB الحقيقية ============ */
 function poseRig(r,ph,move,atk,t){
- const s=Math.sin(ph),c=Math.cos(ph);
- if(r.kind==='dragon'){
-   const flap=Math.sin(t*2.6)*.2;
-   r.wingL.rotation.z=.22+flap;r.wingR.rotation.z=-.22-flap;
-   r.wingL.rotation.y=.25;r.wingR.rotation.y=-.25;
-   r.legL.rotation.x=s*.5*move;r.legR.rotation.x=-s*.5*move;
-   r.legFL.rotation.x=-s*.5*move;r.legFR.rotation.x=s*.5*move;
-   r.shinL.rotation.x=Math.max(0,-c)*.6*move;r.shinR.rotation.x=Math.max(0,c)*.6*move;
-   r.body.position.y=1.02+Math.abs(c)*.07*move+Math.sin(t*1.8)*.02;
-   r.neck.rotation.x=.06*Math.sin(t*1.8)-atk*.35;
-   r.head.rotation.x=-atk*.3+Math.sin(t*1.3)*.05;
-   r.jaw.rotation.x=.12+atk*.75+Math.max(0,Math.sin(t*.9))*.1;
-   r.tail.forEach((sg,i)=>{sg.rotation.y=Math.sin(t*2.2-i*.65)*.16});
-   return}
- r.legL.rotation.x=s*.68*move;r.legR.rotation.x=-s*.68*move;
- r.shinL.rotation.x=(Math.max(0,-c)*.95+.06)*move;
- r.shinR.rotation.x=(Math.max(0,c)*.95+.06)*move;
- r.torso.rotation.x=.1*move+(r.kind==='orc'?.16:r.kind==='golem'?.08:0);
- r.torso.position.y=1.02+Math.abs(c)*.055*move+Math.sin(t*2.4)*.012*(1-move);
- r.head.rotation.x=-.06*move+Math.sin(t*1.7)*.04;
- if(r.kind==='knight'){
-   r.armL.rotation.x=-.72-s*.12*move;r.armL.rotation.z=-.32;r.foreL.rotation.x=-.5;
-   if(atk>0){const p=1-atk; // قوس ضرب: رفع ثم كنس عبر الجسم
-     const sweep=p<.3?-1.15+(p/.3)*.35:-.8+((p-.3)/.7)*2.0;
-     r.armR.rotation.y=sweep;r.armR.rotation.x=-1.25+Math.sin(p*Math.PI)*.35;
-     r.armR.rotation.z=.35;r.foreR.rotation.x=-.25-Math.sin(p*Math.PI)*.5;
-     r.torso.rotation.y=-sweep*.38}
-   else{r.armR.rotation.y=-.35;r.armR.rotation.x=-.62+s*.14*move;
-     r.armR.rotation.z=.42;r.foreR.rotation.x=-.85;r.torso.rotation.y=s*.08*move}
-   if(r.cape)r.cape.rotation.x=.08+move*.22+Math.sin(t*3.1)*.045;
- }else if(r.kind==='ghost'){
-   r.armL.rotation.x=-.9+Math.sin(t*2.2)*.3;r.armR.rotation.x=-.9+Math.cos(t*2.2)*.3;
-   r.armL.rotation.z=-.5;r.armR.rotation.z=.5;
-   r.foreL.rotation.x=-.4+Math.sin(t*3)*.25;r.foreR.rotation.x=-.4+Math.cos(t*3)*.25;
-   r.torso.rotation.y=Math.sin(t*1.4)*.14;
- }else{
-   const raise=atk>0?Math.sin((1-atk)*Math.PI):0;
-   r.armL.rotation.x=-s*.55*move-.15-raise*.4;r.armL.rotation.z=-.14;
-   r.armR.rotation.x=s*.55*move-.15-raise*2.0;r.armR.rotation.z=.14+raise*.3;
-   r.foreL.rotation.x=-.45-Math.max(0,s)*.4*move;
-   r.foreR.rotation.x=-.45-Math.max(0,-s)*.4*move-raise*.7;
-   r.torso.rotation.y=s*.1*move-raise*.3;
-   if(r.wingL){const flap=Math.sin(t*5.2)*.22;
-     r.wingL.rotation.z=.3+flap;r.wingR.rotation.z=-.3-flap;
-     r.wingL.rotation.y=.5;r.wingR.rotation.y=-.5}
-   if(r.tail)r.tail.forEach((sg,i)=>{sg.rotation.y=Math.sin(t*3.4-i*.7)*.22});
+ if(!r||!r.glb)return;
+ const now=performance.now()/1000;
+ let dt=r.lastT?Math.min(.05,now-r.lastT):.016;r.lastT=now;
+ if(r.deadAnim){r.glb.mixer.update(dt);return}
+ const def=r.def;
+ if(atk>0&&r.atkWas<=0)r.glb.play(def.atk,.06,false);
+ else if(atk<=0){
+   const want=move>.4?def.move:def.idle;
+   if(r.glb.cur!==want)r.glb.play(want,.16,true);
  }
+ r.atkWas=atk;
+ r.glb.mixer.update(dt);
 }
 
 /* ============ منطق اللعب (كما هو: توازن/موجات/حفظ) ============ */
@@ -803,13 +592,14 @@ function makeCoin(){const c=grp(null,0,0,0);
  ell(c,0,0,.05,.09,.12,.03,cmat(2,0xffffff,.6,0));return c}
 function hurtEnemy(e,dm,kbDir,kbF){if(e.dead)return;e.hp-=dm;e.hit=.12;
  e.kb.copy(kbDir).multiplyScalar(kbF||3);burst(e.m.position,0xffd27a,6);
- if(e.hp<=0){e.dead=.01;S.kills++;S.score+=e.d.sc;
+ if(e.hp<=0){e.dead=.01;S.kills++;S.score+=e.d.sc;if(e.rig.glb){e.rig.deadAnim=true;e.rig.glb.play(e.rig.def.death,.08,false)}
   if(Math.random()<.5||e.d.boss){const c=makeCoin();c.position.copy(e.m.position);
     c.position.y=.45;scene.add(c);coins.push({m:c,l:12})}}}
 function hurtPlayer(dm){if(S.inv>0||S.god||S.state!='play')return;S.hp-=dm;S.inv=.5;S.flash=.2;
  burst(player.position,0xff3030,10);if(S.hp<=0){S.hp=0;die()}}
 function die(){if(S.phx){S.phx=false;S.hp=Math.ceil(S.mhp/2);S.inv=1.2;banner('🪶 نهض الفينيق!',2000);
   burst(player.position,0xffb347,24,7);return}
+ if(playerRig&&playerRig.glb){playerRig.deadAnim=true;playerRig.glb.play(playerRig.def.death,.08,false)}
  const g=endRun(false);S.state='over';$('over').style.display='flex';$('ot').textContent='سقط الفارس';
  $('os').textContent='وصلت الموجة '+S.wave+' وقتلت '+S.kills+' وحش، ونقاطك '+S.score;
  overStats(g);hideCtl()}
@@ -861,7 +651,7 @@ function build(){
  $('bar').firstChild.style.width='100%';
  $('go').disabled=false;$('go').textContent='ابدأ المعركة';
 }
-build();refreshMenu();
+charsLoaded.then(()=>{if(charsReady){build();refreshMenu();window.__ready=true}});refreshMenu();
 $('go').onclick=start;$('again').onclick=start;
 $('pauseBtn').onclick=()=>{if(S.state=='play')pauseGame();else if(S.state=='pause')resumeGame()};
 $('resume').onclick=resumeGame;$('restart').onclick=start;$('tomenu').onclick=toMenu;$('menu2').onclick=toMenu;
